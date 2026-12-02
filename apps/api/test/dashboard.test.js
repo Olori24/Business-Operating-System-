@@ -11,7 +11,7 @@ function request(url) {
         let body = '';
         res.setEncoding('utf8');
         res.on('data', chunk => { body += chunk; });
-        res.on('end', () => { server.close(); resolve({ statusCode: res.statusCode, contentType: res.headers['content-type'], body }); });
+        res.on('end', () => { server.close(); resolve({ statusCode: res.statusCode, location: res.headers.location, contentType: res.headers['content-type'], body }); });
       });
       req.on('error', error => { server.close(); reject(error); });
     });
@@ -72,12 +72,10 @@ test('serves AI employee configuration with governance controls', async () => {
   assert.match(r.body, /Objective/);
 });
 
-test('serves integration connection surface', async () => {
+test('redirects unauthenticated integration requests to onboarding', async () => {
   const r = await request('/integrations');
-  assert.equal(r.statusCode, 200);
-  assert.match(r.body, /BOS Integrations/);
-  assert.match(r.body, /WhatsApp/);
-  assert.match(r.body, /Connect/);
+  assert.equal(r.statusCode, 302);
+  assert.equal(r.location, '/start');
 });
 
 test('serves automation execution surface', async () => {
