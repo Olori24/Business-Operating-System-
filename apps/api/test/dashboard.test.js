@@ -35,14 +35,10 @@ function post(url, payload, headers = {}) {
   });
 }
 
-test('serves customer dashboard', async () => {
+test('redirects unauthenticated dashboard requests to onboarding', async () => {
   const r = await request('/dashboard');
-  assert.equal(r.statusCode, 200);
-  assert.match(r.contentType, /text\/html/);
-  assert.match(r.body, /Business workspace/);
-  assert.match(r.body, /Run the business/);
-  assert.match(r.body, /Build a workflow/);
-  assert.match(r.body, /Integrations/);
+  assert.equal(r.statusCode, 302);
+  assert.equal(r.location, '/start');
 });
 
 test('serves dashboard API health endpoint', async () => {
