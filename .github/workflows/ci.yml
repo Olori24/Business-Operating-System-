@@ -93,6 +93,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           npm audit --audit-level=high
+          cp package.json /tmp/bos-package.json
+          cp package-lock.json /tmp/bos-package-lock.json
+          git fetch origin oacc/bos-worker-recovery
+          git checkout -B oacc/bos-worker-recovery origin/oacc/bos-worker-recovery
+          cp /tmp/bos-package.json package.json
+          cp /tmp/bos-package-lock.json package-lock.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
