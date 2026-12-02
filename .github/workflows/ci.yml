@@ -41,19 +41,7 @@ jobs:
           test -f jsconfig.json
           test -f .github/dependabot.yml
           test -f .env.example
-      - name: Capture dependency audit report
-        if: always()
-        run: |
-          npm audit --json > npm-audit-report.json || true
-          node -e "const fs=require('fs');const r=JSON.parse(fs.readFileSync('npm-audit-report.json','utf8'));const v=r.vulnerabilities||{};for(const [name,x] of Object.entries(v)){console.log([name,x.severity,x.isDirect?'direct':'transitive',x.range,(x.fixAvailable===true?'fix available':JSON.stringify(x.fixAvailable))].join(' | '))}"
-      - name: Upload dependency audit report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bos-dependency-audit
-          path: npm-audit-report.json
-          if-no-files-found: warn
-      - name: Enforce dependency audit
+      - name: Audit dependencies
         run: npm audit --audit-level=high
   lint:
     name: Lint
