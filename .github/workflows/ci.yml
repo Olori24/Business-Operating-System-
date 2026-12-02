@@ -87,11 +87,12 @@ jobs:
             tests.log
             validation-status.txt
           if-no-files-found: warn
-      - name: Copy validated dependency candidate to isolated worker branch
-        if: success()
+      - name: Copy audited dependency candidate to isolated worker branch
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          npm audit --audit-level=high
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
