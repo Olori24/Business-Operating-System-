@@ -57,12 +57,21 @@ jobs:
         run: |
           npm audit fix --package-lock-only --ignore-scripts || true
           npm install --package-lock-only --ignore-scripts --save-dev c8@9.1.0
-      - name: Upload patched lockfile candidate
+      - name: Install patched candidate
+        run: npm ci --ignore-scripts
+      - name: Validate patched candidate
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Upload patched dependency candidates
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bos-lockfile-candidate
-          path: package-lock.json
+          name: bos-dependency-candidates
+          path: |
+            package.json
+            package-lock.json
           if-no-files-found: error
       - name: Enforce dependency audit
         run: npm audit --audit-level=high
