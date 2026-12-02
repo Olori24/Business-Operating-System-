@@ -61,18 +61,29 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Validate patched candidate
         run: |
-          npm run lint
-          npm run typecheck
-          npm test
-      - name: Upload patched dependency candidates
+          set +e
+          npm run lint > lint.log 2>&1
+          lint_status=$?
+          npm run typecheck > typecheck.log 2>&1
+          typecheck_status=$?
+          npm test > tests.log 2>&1
+          test_status=$?
+          printf 'lint=%s\ntypecheck=%s\ntests=%s\n' "$lint_status" "$typecheck_status" "$test_status" > validation-status.txt
+          cat validation-status.txt
+          test "$lint_status" -eq 0 -a "$typecheck_status" -eq 0 -a "$test_status" -eq 0
+      - name: Upload candidate and validation logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bos-dependency-candidates
+          name: bos-dependency-validation
           path: |
             package.json
             package-lock.json
-          if-no-files-found: error
+            lint.log
+            typecheck.log
+            tests.log
+            validation-status.txt
+          if-no-files-found: warn
       - name: Enforce dependency audit
         run: npm audit --audit-level=high
   lint:
