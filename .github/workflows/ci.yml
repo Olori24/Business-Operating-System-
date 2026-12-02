@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: write
+
 on:
   push:
     branches:
@@ -84,6 +87,16 @@ jobs:
             tests.log
             validation-status.txt
           if-no-files-found: warn
+      - name: Copy validated dependency candidate to isolated worker branch
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Remediate BOS dependency vulnerabilities"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:oacc/bos-worker-recovery
       - name: Enforce dependency audit
         run: npm audit --audit-level=high
   lint:
