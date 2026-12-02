@@ -11,7 +11,7 @@ function request(url) {
         let body = '';
         res.setEncoding('utf8');
         res.on('data', chunk => { body += chunk; });
-        res.on('end', () => { server.close(); resolve({ statusCode: res.statusCode, contentType: res.headers['content-type'], body }); });
+        res.on('end', () => { server.close(); resolve({ statusCode: res.statusCode, location: res.headers.location, contentType: res.headers['content-type'], body }); });
       });
       req.on('error', error => { server.close(); reject(error); });
     });
@@ -35,14 +35,10 @@ function post(url, payload, headers = {}) {
   });
 }
 
-test('serves customer dashboard', async () => {
+test('redirects unauthenticated dashboard requests to onboarding', async () => {
   const r = await request('/dashboard');
-  assert.equal(r.statusCode, 200);
-  assert.match(r.contentType, /text\/html/);
-  assert.match(r.body, /Business workspace/);
-  assert.match(r.body, /Run the business/);
-  assert.match(r.body, /Build a workflow/);
-  assert.match(r.body, /Integrations/);
+  assert.equal(r.statusCode, 302);
+  assert.equal(r.location, '/start');
 });
 
 test('serves dashboard API health endpoint', async () => {
@@ -72,12 +68,10 @@ test('serves AI employee configuration with governance controls', async () => {
   assert.match(r.body, /Objective/);
 });
 
-test('serves integration connection surface', async () => {
+test('redirects unauthenticated integration requests to onboarding', async () => {
   const r = await request('/integrations');
-  assert.equal(r.statusCode, 200);
-  assert.match(r.body, /BOS Integrations/);
-  assert.match(r.body, /WhatsApp/);
-  assert.match(r.body, /Connect/);
+  assert.equal(r.statusCode, 302);
+  assert.equal(r.location, '/start');
 });
 
 test('serves automation execution surface', async () => {
